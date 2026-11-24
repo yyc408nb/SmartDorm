@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "栖光智能宿舍场景编排"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "栖光主能力"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "栖光"
+    }
+  ]
+}

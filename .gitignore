@@ -1,0 +1,31 @@
+# Build outputs
+/entry/build/
+/entry/.preview/
+/build-ts/
+/.hvigor/
+/.idea/
+/oh_modules/
+/entry/oh_modules/
+/node_modules/
+*.hap
+*.app
+*.hsp
+
+# Local machine config
+local.properties
+.preview/
+build_*.log
+previewer*.log
+tsc_test.log
+tasks.log
+*.tsbuildinfo
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.iml
+
+# Temporary screenshot / QA artifacts (final figures live in docs/images)
+ide_*.png
+screen*.png
+previewer_run.log
