@@ -388,6 +388,7 @@ export struct DashboardView {
       .width('100%')
     }
     .width('100%')
+    .height(250)
     .borderRadius(24)
     .clip(true)
     .border({ width: 1, color: '#2E3527' })

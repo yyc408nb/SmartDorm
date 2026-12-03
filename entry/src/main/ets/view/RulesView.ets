@@ -136,6 +136,7 @@ export struct RulesView {
           .width('100%')
         }
         .width('100%')
+        .height(160)
         .borderRadius(22)
         .clip(true)
         .border({ width: 1, color: '#2A3024' })

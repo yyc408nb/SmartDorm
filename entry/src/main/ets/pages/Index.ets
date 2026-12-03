@@ -114,68 +114,72 @@ struct Index {
           .justifyContent(FlexAlign.Center)
         } else {
           Column() {
-            if (this.tab === 0) {
-              DashboardView({
-                state: this.data,
-                tick: this.tick,
-                onChanged: () => {
-                  this.sync();
-                },
-                onSimulate: () => {
-                  this.showSimulator = true;
-                },
-                onOpenDevice: (id: string) => {
-                  this.openDeviceDetail(id);
-                },
-                onOpenRules: () => {
-                  this.tab = 2;
-                },
-                onOpenLogs: () => {
-                  this.tab = 3;
-                }
-              })
-            } else if (this.tab === 1) {
-              DevicesView({
-                state: this.data,
-                tick: this.tick,
-                onChanged: () => {
-                  this.sync();
-                },
-                onOpenDevice: (id: string) => {
-                  this.openDeviceDetail(id);
-                }
-              })
-            } else if (this.tab === 2) {
-              RulesView({
-                state: this.data,
-                tick: this.tick,
-                onChanged: () => {
-                  this.sync();
-                },
-                onEdit: (id: string) => {
-                  this.openRuleEditor(id);
-                },
-                onCreate: () => {
-                  this.openRuleEditor('');
-                }
-              })
-            } else if (this.tab === 3) {
-              LogsView({
-                state: this.data,
-                tick: this.tick,
-                onChanged: () => {
-                  this.sync();
-                }
-              })
-            } else {
-              ProfileView({
-                state: this.data,
-                tick: this.tick,
-                onChanged: () => {
-                  this.sync();
-                }
-              })
+            Column() {
+              if (this.tab === 0) {
+                DashboardView({
+                  state: this.data,
+                  tick: this.tick,
+                  onChanged: () => {
+                    this.sync();
+                  },
+                  onSimulate: () => {
+                    this.showSimulator = true;
+                  },
+                  onOpenDevice: (id: string) => {
+                    this.openDeviceDetail(id);
+                  },
+                  onOpenRules: () => {
+                    this.tab = 2;
+                  },
+                  onOpenLogs: () => {
+                    this.tab = 3;
+                  }
+                })
+              } else if (this.tab === 1) {
+                DevicesView({
+                  state: this.data,
+                  tick: this.tick,
+                  onChanged: () => {
+                    this.sync();
+                  },
+                  onOpenDevice: (id: string) => {
+                    this.openDeviceDetail(id);
+                  }
+                })
+              } else if (this.tab === 2) {
+                RulesView({
+                  state: this.data,
+                  tick: this.tick,
+                  onChanged: () => {
+                    this.sync();
+                  },
+                  onEdit: (id: string) => {
+                    this.openRuleEditor(id);
+                  },
+                  onCreate: () => {
+                    this.openRuleEditor('');
+                  }
+                })
+              } else if (this.tab === 3) {
+                LogsView({
+                  state: this.data,
+                  tick: this.tick,
+                  onChanged: () => {
+                    this.sync();
+                  }
+                })
+              } else {
+                ProfileView({
+                  state: this.data,
+                  tick: this.tick,
+                  onChanged: () => {
+                    this.sync();
+                  }
+                })
+              }
             }
+            .width('100%')
+            .layoutWeight(1)
 
             this.bottomBar()
           }
@@ -229,8 +233,8 @@ struct Index {
       }, (item: TabItem, index: number) => item.label)
     }
     .width('100%')
-    .height(66)
-    .padding({ left: 8, right: 8, top: 8, bottom: 6 })
+    .height(92)
+    .padding({ left: 8, right: 8, top: 8, bottom: 28 })
     .backgroundColor('#111318')
     .border({ width: { top: 1 }, color: '#23262D' })
   }

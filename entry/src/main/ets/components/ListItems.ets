@@ -15,7 +15,7 @@ export struct RuleCard {
     Row() {
       Column()
         .width(3)
-        .height('86%')
+        .height(76)
         .backgroundColor(this.rule.enabled ? (this.rule.priority >= 3 ? LIME : AMBER) : '#3B3F48')
         .borderRadius(2)
 

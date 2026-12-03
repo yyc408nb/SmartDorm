@@ -1,4 +1,4 @@
-﻿# 栖光 · 智能宿舍场景编排
+# 栖光 · 智能宿舍场景编排
 
 > 让宿舍自己会呼吸。  
 > 《移动应用开发基础》期末大作业 · 主题三：智能场景规则编排与交互仿真系统
@@ -34,9 +34,9 @@
 
 | 规则编辑 | 环境模拟 | 日志 |
 | --- | --- | --- |
-| ![规则编辑](docs/images/ui_rule_editor.png) | ![环境模拟](docs/images/ui_simulator.png) | ![日志](docs/images/ui_logs.png) |
+| ![规则编辑](docs/images/ui_editor.png) | ![环境模拟](docs/images/ui_simulator.png) | ![日志](docs/images/ui_logs.png) |
 
-> 图片为按实际 ArkUI 布局制作的设计效果图；真机运行截图与录屏请在提交前放入 `docs/images/` 与 `docs/demo.mp4`，并替换本节图片。
+> 图片为 HarmonyOS 5.0.5（API 17）模拟器实际运行截图，设备分辨率 1260×2720；运行录屏链接将在提交前补充。
 
 ## 三、系统架构
 
