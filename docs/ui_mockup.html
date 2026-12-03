@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  :root {
+    --bg:#0c0d10; --surface:#17191e; --surface2:#20232a; --line:#2b2f38;
+    --text:#f4f1e9; --muted:#8f949e; --dim:#666b75; --lime:#d8f26a;
+    --amber:#f2b36d; --mint:#7fe0c0; --blue:#8fb8ff; --danger:#ff8585;
+  }
+  html, body { margin:0; padding:0; width:390px; height:844px; overflow:hidden; background:#0c0d10; }
+  body { font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif; color:var(--text); }
+  .phone { position:relative; width:390px; height:844px; overflow:hidden; background:var(--bg); }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.active { display:flex; }
+  .statusbar { height:38px; flex:none; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 22px 5px; font-size:11px; color:#d7d4cc; letter-spacing:.4px; }
+  .statusbar .icons { font-size:10px; color:#aeb3bb; letter-spacing:2px; }
+  .scroll { flex:1; overflow:hidden; padding:2px 18px 0; }
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:66px; background:#111318;
+    border-top:1px solid #23262d; display:flex; padding:8px 8px 6px; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .tab .ic { width:30px; height:24px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:16px; color:#7d828c; }
+  .tab.active .ic { background:var(--lime); color:#17190f; }
+  .tab .lb { font-size:9px; color:#6c717b; }
+  .tab.active .lb { color:var(--lime); }
+
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:8px 0 0; }
+  .brand { display:flex; align-items:baseline; gap:6px; }
+  .brand .cn { font-size:21px; font-weight:700; letter-spacing:1px; }
+  .brand .en { font-size:7px; letter-spacing:2px; color:#8e949e; }
+  .date { font-size:9px; color:#777c86; margin-top:2px; }
+  .avatar { width:38px; height:38px; border-radius:50%; background:var(--lime); color:#1a1c14;
+    display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; position:relative; }
+  .avatar:after { content:""; position:absolute; right:-1px; top:-1px; width:9px; height:9px; border-radius:50%;
+    background:var(--mint); border:2px solid #17191e; }
+  .hi { font-size:24px; font-weight:700; line-height:1.25; margin-top:14px; letter-spacing:.3px; }
+  .subline { font-size:10px; color:#858a94; margin-top:5px; }
+
+  .env-card { margin-top:14px; border-radius:22px; padding:15px 15px 13px; position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#232a1c 0%,#171a1d 58%,#17191e 100%); border:1px solid #2e3527; }
+  .env-card:before { content:""; position:absolute; width:150px; height:150px; border-radius:50%;
+    background:rgba(216,242,106,.07); right:-25px; top:-55px; }
+  .env-head { display:flex; align-items:center; justify-content:space-between; position:relative; }
+  .env-title { display:flex; align-items:center; gap:6px; font-size:11px; color:#d7dad2; }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--lime); }
+  .pill { font-size:9px; padding:3px 7px; border-radius:10px; background:#2a301e; color:#9eb35a; }
+  .ghost-btn { font-size:9px; padding:6px 9px; border-radius:10px; background:#2a301e; color:var(--lime); }
+  .env-body { display:flex; align-items:center; justify-content:space-between; margin-top:11px; position:relative; }
+  .temp { display:flex; align-items:flex-start; }
+  .temp .n { font-size:43px; font-weight:300; line-height:1; letter-spacing:-1px; }
+  .temp .u { font-size:13px; color:#9ba0a8; margin:5px 0 0 2px; }
+  .ring { width:56px; height:56px; border-radius:50%; position:relative;
+    background:conic-gradient(var(--lime) 0 87%, #30352a 87% 100%); display:flex; align-items:center; justify-content:center; }
+  .ring:before { content:""; position:absolute; width:46px; height:46px; border-radius:50%; background:#1c2018; }
+  .ring .inner { position:relative; text-align:center; }
+  .ring .s { font-size:15px; font-weight:700; }
+  .ring .l { font-size:6px; color:#8e949d; margin-top:-1px; }
+  .metrics { display:flex; align-items:center; gap:0; margin-top:12px; padding-top:11px; border-top:1px solid #2a2e2a; }
+  .metric { flex:1; }
+  .metric .v { font-size:16px; font-weight:500; }
+  .metric .v small { font-size:8px; color:#858a94; margin-left:1px; }
+  .metric .k { font-size:8px; color:#777c86; margin-top:2px; }
+  .metric-sep { width:1px; height:24px; background:#2e332c; margin:0 8px; }
+  .env-foot { display:flex; justify-content:space-between; margin-top:9px; font-size:9px; color:#777c86; }
+  .env-foot b { color:#8fb78d; font-weight:400; }
+
+  .quick-row { display:flex; gap:8px; margin-top:11px; }
+  .quick { flex:1; background:var(--surface); border:1px solid #252932; border-radius:14px; padding:9px 10px; }
+  .quick .t { display:flex; justify-content:space-between; font-size:8px; color:#717680; }
+  .quick .v { font-size:14px; font-weight:700; margin-top:6px; }
+  .quick .v small { font-size:8px; font-weight:400; color:#8f949e; }
+  .green { color:var(--mint); } .lime { color:var(--lime); } .orange { color:var(--amber); }
+
+  .section { display:flex; align-items:flex-end; justify-content:space-between; margin:16px 0 9px; }
+  .section h3 { margin:0; font-size:16px; font-weight:700; }
+  .section .cap { font-size:8px; color:#8f949e; margin-top:2px; }
+  .section .more { font-size:9px; color:var(--lime); background:#23281a; padding:4px 8px; border-radius:10px; }
+  .scenes { display:flex; gap:9px; overflow:hidden; }
+  .scene { width:148px; height:108px; border-radius:18px; padding:11px; position:relative; overflow:hidden; flex:none; }
+  .scene:after { content:""; position:absolute; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,.10); right:-30px; top:-34px; }
+  .scene .ico { font-size:14px; color:#fff7e8; }
+  .scene .play { position:absolute; right:9px; top:9px; width:22px; height:22px; border-radius:50%;
+    background:rgba(255,255,255,.18); color:#fff; font-size:8px; display:flex; align-items:center; justify-content:center; }
+  .scene .nm { font-size:13px; font-weight:700; color:#fff9f0; margin-top:32px; }
+  .scene .st { font-size:7px; color:rgba(255,255,255,.78); margin-top:3px; }
+  .scene .cnt { font-size:7px; color:rgba(255,255,255,.58); margin-top:5px; }
+
+  .auto-card { display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid #272c24;
+    border-radius:15px; padding:11px 12px; margin-top:11px; }
+  .auto-ic { width:30px; height:30px; border-radius:50%; background:#252b19; color:var(--lime);
+    display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .auto-main { flex:1; }
+  .auto-main .a { font-size:11px; color:#edeae2; }
+  .auto-main .b { font-size:8px; color:#7c818b; margin-top:2px; }
+  .auto-btn { font-size:9px; color:#15170f; background:var(--lime); padding:6px 9px; border-radius:11px; }
+
+  .dev-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .dev-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:10px; }
+  .dev-top { display:flex; align-items:center; justify-content:space-between; }
+  .dev-ic { width:30px; height:30px; border-radius:50%; background:#262a23; display:flex; align-items:center;
+    justify-content:center; font-size:11px; font-weight:700; }
+  .sw { width:32px; height:18px; border-radius:9px; background:#343841; position:relative; }
+  .sw:after { content:""; position:absolute; width:14px; height:14px; border-radius:50%; background:#8b909a; top:2px; left:2px; }
+  .sw.on { background:var(--lime); }
+  .sw.on:after { left:16px; background:#17190f; }
+  .dev-nm { font-size:11px; font-weight:600; margin-top:8px; }
+  .dev-sub { font-size:7px; color:#8f949e; margin-top:2px; }
+  .dev-val { font-size:8px; color:var(--mint); margin-top:8px; }
+
+  .log-box { background:#14161a; border:1px solid #242830; border-radius:16px; padding:10px 11px; }
+  .log-row { display:flex; gap:8px; padding:7px 0; border-bottom:1px solid #20242b; }
+  .log-row:last-child { border-bottom:0; }
+  .log-time { width:29px; font-size:7px; color:#a7acb6; text-align:right; padding-top:1px; }
+  .log-dot { width:6px; height:6px; border-radius:50%; background:var(--mint); margin-top:3px; flex:none; }
+  .log-body { flex:1; }
+  .log-title { font-size:9px; color:#e3e1da; }
+  .log-detail { font-size:7px; color:#7e838d; margin-top:2px; line-height:1.35; }
+  .log-tag { font-size:6px; color:#7fe0c0; background:#1e2228; padding:2px 5px; border-radius:5px; margin-left:5px; }
+
+  /* devices */
+  .page-title { font-size:26px; font-weight:700; margin-top:7px; }
+  .page-sub { font-size:9px; color:#858a94; margin-top:3px; }
+  .summary { display:flex; gap:8px; background:var(--surface); border:1px solid #262a32; border-radius:15px;
+    padding:11px 12px; margin-top:13px; }
+  .summary > div { flex:1; }
+  .summary .k { font-size:7px; color:#777c86; }
+  .summary .v { font-size:12px; color:#e8e5dd; margin-top:3px; font-weight:600; }
+  .chips { display:flex; gap:6px; margin-top:12px; }
+  .chip { font-size:9px; color:#a1a6af; background:#191b20; border:1px solid #292d36; padding:6px 11px; border-radius:13px; }
+  .chip.on { background:var(--lime); color:#17190f; border-color:var(--lime); }
+  .offline-note { display:flex; gap:8px; align-items:center; background:#1b1719; border-radius:11px;
+    padding:9px 10px; margin-top:10px; font-size:7px; color:#8f8588; line-height:1.45; }
+  .warn { width:18px; height:18px; border-radius:50%; background:#332326; color:#ff8585; display:flex;
+    align-items:center; justify-content:center; font-size:8px; font-weight:700; flex:none; }
+
+  /* rules */
+  .add-btn { font-size:9px; background:var(--lime); color:#17190f; padding:7px 11px; border-radius:13px; font-weight:600; }
+  .rule-hero { border-radius:18px; padding:13px 14px; margin-top:13px;
+    background:linear-gradient(120deg,#20261b 0%,#17191e 92%); border:1px solid #2a3024; position:relative; overflow:hidden; }
+  .rule-hero:after { content:""; position:absolute; width:120px; height:120px; border-radius:50%;
+    background:rgba(216,242,106,.06); right:-35px; top:-45px; }
+  .rule-hero .top { display:flex; justify-content:space-between; font-size:8px; color:#c9cec1; }
+  .rule-nums { display:flex; margin-top:9px; }
+  .rule-num { flex:1; }
+  .rule-num b { font-size:22px; display:block; line-height:1.1; }
+  .rule-num span { font-size:7px; color:#7c818b; }
+  .rule-note { font-size:7px; color:#747a83; line-height:1.5; margin-top:9px; }
+  .rule-card { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:10px 10px 10px 0;
+    display:flex; gap:0; margin-top:8px; }
+  .rule-bar { width:3px; border-radius:2px; background:var(--lime); margin:2px 9px 2px 0; align-self:stretch; }
+  .rule-content { flex:1; }
+  .rule-head { display:flex; justify-content:space-between; align-items:center; }
+  .rule-name { font-size:11px; font-weight:600; }
+  .rule-cond { font-size:8px; color:#b9bec8; margin-top:5px; line-height:1.45; }
+  .rule-tags { display:flex; gap:5px; margin-top:6px; }
+  .rtag { font-size:6px; padding:2px 6px; border-radius:7px; background:#252b19; color:var(--lime); }
+  .rtag.gray { background:#22252b; color:#8f949e; }
+  .rule-act { font-size:7px; color:#7d828c; margin-top:6px; }
+
+  /* editor */
+  .back { font-size:22px; color:#d9d6cf; width:28px; }
+  .editor-head { display:flex; align-items:center; gap:7px; padding-top:6px; }
+  .editor-title { flex:1; }
+  .editor-title b { font-size:15px; display:block; }
+  .editor-title span { font-size:7px; color:#8f949e; }
+  .save-btn { font-size:9px; background:var(--lime); color:#17190f; padding:6px 11px; border-radius:12px; }
+  .field-label { font-size:7px; color:#8b909a; margin:10px 0 4px; }
+  .input { background:#1b1e24; border:1px solid #2b3038; border-radius:12px; height:38px; padding:0 12px;
+    display:flex; align-items:center; font-size:11px; color:#f1eee7; }
+  .panel { background:var(--surface); border:1px solid #262a32; border-radius:13px; padding:10px 11px; margin-top:8px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; font-size:9px; color:#d9d6cf; }
+  .panel-head .val { color:var(--lime); font-size:8px; }
+  .mini-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .mini { font-size:7px; padding:4px 7px; border-radius:9px; background:#22252c; color:#a4a9b2; border:1px solid #2c3038; }
+  .mini.on { background:var(--lime); color:#17190f; border-color:var(--lime); font-weight:600; }
+  .slider { height:4px; border-radius:2px; background:#2a2e36; margin-top:10px; position:relative; }
+  .slider .fill { height:4px; border-radius:2px; background:var(--lime); }
+  .slider .knob { position:absolute; top:-4px; width:12px; height:12px; border-radius:50%; background:#f4f1e9; }
+  .action-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:8px; color:#8b909a; }
+  .seg { display:flex; gap:5px; }
+  .seg .s { font-size:7px; padding:4px 7px; border-radius:8px; background:#22252c; color:#a4a9b2; }
+  .seg .s.on { background:#2a301e; color:var(--lime); border:1px solid #46542a; }
+
+  /* simulator */
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.65); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; height:690px; background:#17191e; border-radius:26px 26px 0 0;
+    padding:16px 18px 18px; border-top:1px solid #2e323b; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; }
+  .sheet-head b { font-size:16px; }
+  .sheet-head span { font-size:8px; color:#8f949e; display:block; margin-top:2px; }
+  .close { width:26px; height:26px; border-radius:50%; background:#252830; color:#9ca1aa; display:flex;
+    align-items:center; justify-content:center; font-size:10px; }
+  .sim-row { margin-top:12px; }
+  .sim-head { display:flex; justify-content:space-between; font-size:9px; color:#c9c6bf; }
+  .sim-head b { font-size:9px; }
+  .sim-val { color:var(--amber); }
+  .sim-note { background:#1d2118; border-radius:11px; padding:9px 10px; margin-top:11px; }
+  .sim-note .t { display:flex; justify-content:space-between; font-size:8px; color:#92979f; }
+  .sim-note .t b { color:var(--lime); }
+  .sim-rule { display:flex; align-items:center; gap:6px; font-size:8px; color:#bfc6ac; margin-top:6px; }
+  .sim-rule i { width:5px; height:5px; border-radius:50%; background:var(--lime); }
+  .sheet-btns { display:flex; gap:9px; margin-top:14px; }
+  .sheet-btns .b1 { flex:1; background:#252830; color:#c9c6bf; border-radius:12px; height:40px; display:flex;
+    align-items:center; justify-content:center; font-size:9px; }
+  .sheet-btns .b2 { flex:2; background:var(--lime); color:#17190f; border-radius:12px; height:40px; display:flex;
+    align-items:center; justify-content:center; font-size:10px; font-weight:600; }
+
+  /* logs */
+  .chart-card { background:var(--surface); border:1px solid #262a32; border-radius:16px; padding:12px 13px; margin-top:13px; }
+  .chart-head { display:flex; justify-content:space-between; align-items:flex-start; }
+  .chart-head .a { font-size:8px; color:#b8bdc6; }
+  .chart-head .b { font-size:16px; color:var(--lime); font-weight:700; }
+  .chart-head .c { font-size:7px; color:#666b75; }
+  .bars { display:flex; align-items:flex-end; gap:5px; height:58px; margin-top:9px; }
+  .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; }
+  .bar-col b { font-size:6px; color:#aeb98a; }
+  .bar { width:100%; border-radius:4px; background:#2a2e36; }
+  .bar.on { background:var(--lime); }
+  .bar-col span { font-size:6px; color:#6b707a; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- 首页 -->
+  <div class="screen" id="dashboard">
+    <div class="statusbar"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="scroll">
+      <div class="topbar">
+        <div>
+          <div class="brand"><span class="cn">栖光</span><span class="en">QIGUANG</span></div>
+          <div class="date">12 月 3 日 · 周三</div>
+        </div>
+        <div class="avatar">尹</div>
+      </div>
+      <div class="hi">晚上好，尹岩丛</div>
+      <div class="subline">宿舍正在自己照顾自己 · 24 号楼 · 512</div>
+
+      <div class="env-card">
+        <div class="env-head">
+          <div class="env-title"><span class="dot"></span>宿舍环境 <span class="pill">实时</span></div>
+          <div class="ghost-btn">环境模拟</div>
+        </div>
+        <div class="env-body">
+          <div class="temp"><span class="n">26.4</span><span class="u">°C</span></div>
+          <div class="ring"><div class="inner"><div class="s">87</div><div class="l">舒适</div></div></div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="v">58<small>%</small></div><div class="k">相对湿度</div></div>
+          <div class="metric-sep"></div>
+          <div class="metric"><div class="v">236<small>lx</small></div><div class="k">桌面照度</div></div>
+          <div class="metric-sep"></div>
+          <div class="metric"><div class="v">742<small>ppm</small></div><div class="k">CO₂</div></div>
+        </div>
+        <div class="env-foot"><span><b>● 已识别到有人</b></span><span>实时功率 33 W</span></div>
+      </div>
+
+      <div class="quick-row">
+        <div class="quick"><div class="t"><span>●</span><span>设备在线</span></div><div class="v green">6/7</div></div>
+        <div class="quick"><div class="t"><span>↗</span><span>今日自动化</span></div><div class="v lime">9</div></div>
+        <div class="quick"><div class="t"><span>≈</span><span>今日用电</span></div><div class="v orange">1.86 <small>kWh</small></div></div>
+      </div>
+
+      <div class="section"><div><h3>一键场景</h3><div class="cap">把复杂的设备操作，收进一个动作</div></div><div class="more">规则中心</div></div>
+      <div class="scenes">
+        <div class="scene" style="background:linear-gradient(135deg,#d98e5a,#6e4236)">
+          <div class="ico">☾</div><div class="play">▶</div>
+          <div class="nm">晚自习归来</div><div class="st">暖光 · 26°C · 加湿</div><div class="cnt">已执行 28 次</div>
+        </div>
+        <div class="scene" style="background:linear-gradient(135deg,#5e7fb8,#2f3a55)">
+          <div class="ico">▶</div><div class="play">▶</div>
+          <div class="nm">观影模式</div><div class="st">暗场 · 柔风 · 低照度</div><div class="cnt">已执行 11 次</div>
+        </div>
+        <div class="scene" style="background:linear-gradient(135deg,#6c6fb0,#34355c)">
+          <div class="ico">☁</div><div class="play">▶</div>
+          <div class="nm">安睡模式</div><div class="st">全暗 · 27°C · 静音</div><div class="cnt">已执行 19 次</div>
+        </div>
+      </div>
+
+      <div class="auto-card">
+        <div class="auto-ic">↗</div>
+        <div class="auto-main"><div class="a">自动化引擎</div><div class="b">运行中 · 条件满足后自动执行</div></div>
+        <div class="auto-btn">立即评估</div>
+      </div>
+
+      <div class="section"><div><h3>设备速览</h3><div class="cap">在线设备可远程控制</div></div><div class="more">全部设备</div></div>
+      <div class="dev-grid">
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#e8c46a">灯</div><div class="sw"></div></div>
+          <div class="dev-nm">主灯</div><div class="dev-sub">灯光 · 学习区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#e8c46a">灯</div><div class="sw on"></div></div>
+          <div class="dev-nm">书桌台灯</div><div class="dev-sub">灯光 · 学习区</div><div class="dev-val">64%</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#7fd8c8">风</div><div class="sw"></div></div>
+          <div class="dev-nm">循环扇</div><div class="dev-sub">风扇 · 睡眠区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#8fb8ff">空</div><div class="sw"></div></div>
+          <div class="dev-nm">空调</div><div class="dev-sub">空调 · 睡眠区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active"><div class="ic">⌂</div><div class="lb">首页</div></div>
+      <div class="tab"><div class="ic">◫</div><div class="lb">设备</div></div>
+      <div class="tab"><div class="ic">⌘</div><div class="lb">规则</div></div>
+      <div class="tab"><div class="ic">≡</div><div class="lb">日志</div></div>
+      <div class="tab"><div class="ic">◉</div><div class="lb">我的</div></div>
+    </div>
+  </div>
+
+  <!-- 设备 -->
+  <div class="screen" id="devices">
+    <div class="statusbar"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="scroll">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px">
+        <div><div class="page-title">设备</div><div class="page-sub">6 台在线 · 实时功率 33 W</div></div>
+        <div style="width:36px;height:36px;border-radius:50%;background:#20241b;color:#d8f26a;display:flex;align-items:center;justify-content:center;font-size:16px">⌁</div>
+      </div>
+      <div class="summary">
+        <div><div class="k">全屋状态</div><div class="v" style="color:#ff8585">有设备离线</div></div>
+        <div><div class="k">在线设备</div><div class="v">6 / 7</div></div>
+        <div><div class="k">今日用电</div><div class="v" style="color:#f2b36d">1.86 kWh</div></div>
+      </div>
+      <div class="chips"><div class="chip on">全部</div><div class="chip">学习区</div><div class="chip">睡眠区</div><div class="chip">阳台</div></div>
+      <div class="dev-grid" style="margin-top:11px">
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#e8c46a">灯</div><div class="sw"></div></div>
+          <div class="dev-nm">主灯</div><div class="dev-sub">灯光 · 学习区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#e8c46a">灯</div><div class="sw on"></div></div>
+          <div class="dev-nm">书桌台灯</div><div class="dev-sub">灯光 · 学习区</div><div class="dev-val">64%</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#7fd8c8">风</div><div class="sw"></div></div>
+          <div class="dev-nm">循环扇</div><div class="dev-sub">风扇 · 睡眠区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#8fb8ff">空</div><div class="sw"></div></div>
+          <div class="dev-nm">空调</div><div class="dev-sub">空调 · 睡眠区</div><div class="dev-val" style="color:#8b909a">已关闭</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#9ad7b4">湿</div><div class="sw on"></div></div>
+          <div class="dev-nm">加湿器</div><div class="dev-sub">加湿器 · 睡眠区</div><div class="dev-val">恒湿 45%</div></div>
+        <div class="dev-card"><div class="dev-top"><div class="dev-ic" style="color:#c9a7e8">帘</div><div class="sw on"></div></div>
+          <div class="dev-nm">窗帘</div><div class="dev-sub">窗帘 · 阳台</div><div class="dev-val">开合 12%</div></div>
+        <div class="dev-card" style="opacity:.76;border-color:#3a2a2d"><div class="dev-top"><div class="dev-ic" style="color:#5d626b">插</div><div class="sw"></div></div>
+          <div class="dev-nm">书桌插座</div><div class="dev-sub">插座 · 学习区</div><div class="dev-val" style="color:#ff8585">离线</div></div>
+      </div>
+      <div class="offline-note"><div class="warn">!</div><div>离线设备仍会显示在列表中；对其下发的指令会被拒绝并记录到日志。</div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">⌂</div><div class="lb">首页</div></div>
+      <div class="tab active"><div class="ic">◫</div><div class="lb">设备</div></div>
+      <div class="tab"><div class="ic">⌘</div><div class="lb">规则</div></div>
+      <div class="tab"><div class="ic">≡</div><div class="lb">日志</div></div>
+      <div class="tab"><div class="ic">◉</div><div class="lb">我的</div></div>
+    </div>
+  </div>
+
+  <!-- 规则 -->
+  <div class="screen" id="rules">
+    <div class="statusbar"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="scroll">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px">
+        <div><div class="page-title">规则</div><div class="page-sub">把“如果……就……”变成宿舍的本能</div></div>
+        <div class="add-btn">+ 新建</div>
+      </div>
+      <div class="rule-hero">
+        <div class="top"><span>自动化编排</span><span>5 / 6 条启用</span></div>
+        <div class="rule-nums">
+          <div class="rule-num"><b style="color:#d8f26a">9</b><span>今日触发</span></div>
+          <div class="rule-num"><b style="color:#f2b36d">5</b><span>生效规则</span></div>
+          <div class="rule-num"><b style="color:#7fe0c0">2</b><span>高优先级</span></div>
+        </div>
+        <div class="rule-note">条件满足后自动执行；多个规则争用同一设备时，优先级高者先行，另外的规则会记录让行。</div>
+      </div>
+      <div class="chips"><div class="chip on">全部</div><div class="chip">启用</div><div class="chip">暂停</div></div>
+
+      <div class="rule-card"><div class="rule-bar"></div><div class="rule-content">
+        <div class="rule-head"><div class="rule-name">高温自动降温</div><div class="sw on"></div></div>
+        <div class="rule-cond">温度 &gt; 27.5°C 且 宿舍有人</div>
+        <div class="rule-tags"><div class="rtag">优先级 高</div><div class="rtag gray">冷却 5 分钟</div><div style="font-size:6px;color:#6f747e;margin-left:auto;padding-top:3px">触发 6 次</div></div>
+        <div class="rule-act">空调 → 开 · 25°C；循环扇 → 开 · 风速 55%</div>
+      </div></div>
+
+      <div class="rule-card"><div class="rule-bar" style="background:#f2b36d"></div><div class="rule-content">
+        <div class="rule-head"><div class="rule-name">久坐护眼</div><div class="sw on"></div></div>
+        <div class="rule-cond">光照 &lt; 300lx 且 宿舍有人 且 时段 ≥ 19点</div>
+        <div class="rule-tags"><div class="rtag" style="background:#2a241b;color:#f2b36d">优先级 中</div><div class="rtag gray">冷却 10 分钟</div><div style="font-size:6px;color:#6f747e;margin-left:auto;padding-top:3px">触发 12 次</div></div>
+        <div class="rule-act">书桌台灯 → 开 · 亮度 65%；主灯 → 开 · 亮度 40%</div>
+      </div></div>
+
+      <div class="rule-card"><div class="rule-bar" style="background:#f2b36d"></div><div class="rule-content">
+        <div class="rule-head"><div class="rule-name">梅雨除湿</div><div class="sw on"></div></div>
+        <div class="rule-cond">湿度 &gt; 70%</div>
+        <div class="rule-tags"><div class="rtag" style="background:#2a241b;color:#f2b36d">优先级 中</div><div class="rtag gray">冷却 15 分钟</div><div style="font-size:6px;color:#6f747e;margin-left:auto;padding-top:3px">触发 3 次</div></div>
+        <div class="rule-act">空调 → 开 · 25°C · 除湿；加湿器 → 关闭</div>
+      </div></div>
+
+      <div class="rule-card" style="opacity:.72"><div class="rule-bar" style="background:#3b3f48"></div><div class="rule-content">
+        <div class="rule-head"><div class="rule-name" style="color:#8a8f99">晨光唤醒</div><div class="sw"></div></div>
+        <div class="rule-cond" style="color:#747983">时段 ≥ 7点 且 时段 ≤ 8点 且 宿舍有人</div>
+        <div class="rule-tags"><div class="rtag gray">优先级 低</div><div class="rtag gray">冷却 30 分钟</div><div style="font-size:6px;color:#6f747e;margin-left:auto;padding-top:3px">触发 0 次</div></div>
+        <div class="rule-act">窗帘 → 开合 85%；主灯 → 开 · 亮度 30%</div>
+      </div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">⌂</div><div class="lb">首页</div></div>
+      <div class="tab"><div class="ic">◫</div><div class="lb">设备</div></div>
+      <div class="tab active"><div class="ic">⌘</div><div class="lb">规则</div></div>
+      <div class="tab"><div class="ic">≡</div><div class="lb">日志</div></div>
+      <div class="tab"><div class="ic">◉</div><div class="lb">我的</div></div>
+    </div>
+  </div>
+
+  <!-- 规则编辑 -->
+  <div class="screen" id="editor">
+    <div class="statusbar"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="scroll">
+      <div class="editor-head"><div class="back">‹</div><div class="editor-title"><b>新建规则</b><span>定义“如果……就……”</span></div><div class="save-btn">保存</div></div>
+      <div class="field-label">规则名称</div>
+      <div class="input">高温自动降温</div>
+
+      <div class="panel">
+        <div class="panel-head"><span>匹配方式</span><span class="val">全部满足</span></div>
+        <div class="mini-chips"><div class="mini on">全部条件满足</div><div class="mini">任一条件满足</div></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <div style="font-size:13px;font-weight:700">触发条件 <span style="font-size:7px;color:#6f747e;font-weight:400">2/5</span></div>
+        <div style="font-size:8px;color:#d8f26a">+ 添加</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>条件 1</span><span style="font-size:7px;color:#8e939d">移除</span></div>
+        <div class="mini-chips">
+          <div class="mini">温度</div><div class="mini on">湿度</div><div class="mini">光照</div><div class="mini">CO₂</div><div class="mini">有人</div><div class="mini">时段</div><div class="mini">设备</div>
+        </div>
+        <div class="mini-chips" style="margin-top:6px"><div class="mini">></div><div class="mini on">≥</div><div class="mini">&lt;</div><div class="mini">≤</div><div class="mini">=</div></div>
+        <div class="action-row"><span>阈值</span><span style="color:#d8f26a">70%</span></div>
+        <div class="slider"><div class="fill" style="width:62%"></div><div class="knob" style="left:60%"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>条件 2</span><span style="font-size:7px;color:#8e939d">移除</span></div>
+        <div class="mini-chips">
+          <div class="mini">温度</div><div class="mini">湿度</div><div class="mini">光照</div><div class="mini">CO₂</div><div class="mini on">有人</div><div class="mini">时段</div><div class="mini">设备</div>
+        </div>
+        <div class="action-row"><span style="color:#9ba0a9">判断为“是 / 开启”</span><div class="sw on"></div></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <div style="font-size:13px;font-weight:700">执行动作 <span style="font-size:7px;color:#6f747e;font-weight:400">1/5</span></div>
+        <div style="font-size:8px;color:#d8f26a">+ 添加</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>动作 1</span><span style="font-size:7px;color:#8e939d">移除</span></div>
+        <div class="input" style="height:32px;margin-top:7px;font-size:9px;justify-content:space-between"><span>空调</span><span style="color:#8f949e">⌄</span></div>
+        <div class="action-row"><span>执行方式</span><div class="seg"><div class="s on">开启</div><div class="s">关闭</div></div></div>
+        <div class="action-row"><span>目标温度</span><span style="color:#d8f26a">25°C</span></div>
+        <div class="slider"><div class="fill" style="width:60%"></div><div class="knob" style="left:58%"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span>冷却时间</span><span class="val">5 分钟</span></div>
+        <div class="slider"><div class="fill" style="width:33%"></div><div class="knob" style="left:31%"></div></div>
+        <div class="panel-head" style="margin-top:12px"><span>优先级</span><span style="font-size:7px;color:#6f747e">高优先级规则先占用设备</span></div>
+        <div class="mini-chips"><div class="mini">低 · 1</div><div class="mini">中 · 2</div><div class="mini on">高 · 3</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 环境模拟 -->
+  <div class="screen" id="simulator">
+    <div class="statusbar" style="opacity:.35"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="sheet-head"><div><b>环境模拟器</b><span>拖动参数，观察规则如何实时判断</span></div><div class="close">✕</div></div>
+      <div class="sim-row"><div class="sim-head"><span>温度</span><b class="sim-val">29.0 °C</b></div><div class="slider"><div class="fill" style="width:72%;background:#f2b36d"></div><div class="knob" style="left:70%"></div></div></div>
+      <div class="sim-row"><div class="sim-head"><span>相对湿度</span><b style="color:#7fe0c0">72 %</b></div><div class="slider"><div class="fill" style="width:65%;background:#7fe0c0"></div><div class="knob" style="left:63%"></div></div></div>
+      <div class="sim-row"><div class="sim-head"><span>桌面照度</span><b style="color:#d8f26a">236 lx</b></div><div class="slider"><div class="fill" style="width:24%;background:#d8f26a"></div><div class="knob" style="left:22%"></div></div></div>
+      <div class="sim-row"><div class="sim-head"><span>CO₂ 浓度</span><b style="color:#8fb8ff">1180 ppm</b></div><div class="slider"><div class="fill" style="width:65%;background:#8fb8ff"></div><div class="knob" style="left:63%"></div></div></div>
+      <div class="sim-row" style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:9px;color:#c9c6bf">人体存在</div><div style="font-size:7px;color:#777c86;margin-top:2px">传感器识别到有人</div></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="sim-note">
+        <div class="t"><span>实时预判</span><b>3 条规则将匹配</b></div>
+        <div class="sim-rule"><i></i>高温自动降温</div>
+        <div class="sim-rule"><i></i>梅雨除湿</div>
+        <div class="sim-rule"><i></i>闷热换气</div>
+      </div>
+      <div class="sheet-btns"><div class="b1">恢复基线</div><div class="b2">应用并评估</div></div>
+    </div>
+  </div>
+
+  <!-- 日志 -->
+  <div class="screen" id="logs">
+    <div class="statusbar"><span>21:42</span><span class="icons">◒ ▮▮</span></div>
+    <div class="scroll">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px">
+        <div><div class="page-title">日志</div><div class="page-sub">看见每一次判断与执行</div></div>
+        <div style="font-size:8px;color:#8d929c;background:#191b20;border:1px solid #292d36;padding:6px 10px;border-radius:11px">清空</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><div><div class="a">近 7 天自动化</div><div class="b">9 次触发</div></div><div class="c">每条规则都会留下证据</div></div>
+        <div class="bars">
+          <div class="bar-col"><b>1</b><div class="bar on" style="height:12px"></div><span>四</span></div>
+          <div class="bar-col"><b>0</b><div class="bar" style="height:5px"></div><span>五</span></div>
+          <div class="bar-col"><b>2</b><div class="bar on" style="height:24px"></div><span>六</span></div>
+          <div class="bar-col"><b>3</b><div class="bar on" style="height:36px"></div><span>日</span></div>
+          <div class="bar-col"><b>1</b><div class="bar on" style="height:12px"></div><span>一</span></div>
+          <div class="bar-col"><b>4</b><div class="bar on" style="height:48px"></div><span>二</span></div>
+          <div class="bar-col"><b>2</b><div class="bar on" style="height:24px"></div><span>三</span></div>
+        </div>
+      </div>
+      <div class="chips"><div class="chip on">全部</div><div class="chip">自动化</div><div class="chip">手动</div><div class="chip">系统</div></div>
+      <div class="log-box" style="margin-top:11px">
+        <div class="log-row"><div class="log-time">21:34</div><div class="log-dot"></div><div class="log-body">
+          <div class="log-title">规则「久坐护眼」已执行 <span class="log-tag">自动</span></div>
+          <div class="log-detail">2 个动作完成：书桌台灯 → 64%；主灯 → 40%</div></div></div>
+        <div class="log-row"><div class="log-time">21:20</div><div class="log-dot" style="background:#f2b36d"></div><div class="log-body">
+          <div class="log-title">场景「晚自习归来」已执行 <span class="log-tag" style="color:#f2b36d">手动</span></div>
+          <div class="log-detail">5/5 个动作完成：主灯 62%；空调 26°C；加湿器 48%</div></div></div>
+        <div class="log-row"><div class="log-time">21:08</div><div class="log-dot"></div><div class="log-body">
+          <div class="log-title">规则「高温自动降温」已执行 <span class="log-tag">自动</span></div>
+          <div class="log-detail">2 个动作完成：空调 → 25°C；循环扇 → 55%</div></div></div>
+        <div class="log-row"><div class="log-time">20:46</div><div class="log-dot" style="background:#ff8585"></div><div class="log-body">
+          <div class="log-title" style="color:#f0a5a5">书桌插座离线 <span class="log-tag" style="color:#ff8585">系统</span></div>
+          <div class="log-detail">心跳超时，离寝节能中的插座动作将跳过</div></div></div>
+        <div class="log-row"><div class="log-time">20:12</div><div class="log-dot"></div><div class="log-body">
+          <div class="log-title">规则「闷热换气」已执行 <span class="log-tag">自动</span></div>
+          <div class="log-detail">1 个动作完成：循环扇 → 80%</div></div></div>
+        <div class="log-row"><div class="log-time">19:40</div><div class="log-dot" style="background:#f2b36d"></div><div class="log-body">
+          <div class="log-title">主灯 已开启 <span class="log-tag" style="color:#f2b36d">手动</span></div>
+          <div class="log-detail">亮度 72%</div></div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">⌂</div><div class="lb">首页</div></div>
+      <div class="tab"><div class="ic">◫</div><div class="lb">设备</div></div>
+      <div class="tab"><div class="ic">⌘</div><div class="lb">规则</div></div>
+      <div class="tab active"><div class="ic">≡</div><div class="lb">日志</div></div>
+      <div class="tab"><div class="ic">◉</div><div class="lb">我的</div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  const screens = ['dashboard','devices','rules','editor','simulator','logs'];
+  const query = new URLSearchParams(location.search);
+  const target = query.get('screen') || location.hash.replace('#','') || 'dashboard';
+  const active = screens.includes(target) ? target : 'dashboard';
+  document.getElementById(active).classList.add('active');
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 1600px 920px; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1600px; height: 920px; background: #f5f3ed;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; color: #20231f;
+    padding: 46px 56px 40px;
+  }
+  .title { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+  .title h1 { font-size: 34px; margin: 0; letter-spacing: 1px; }
+  .title p { margin: 0; color: #6c716a; font-size: 14px; }
+  .tag { background: #1f241c; color: #d8f26a; padding: 9px 14px; border-radius: 20px; font-size: 13px; }
+  .canvas { position: relative; height: 760px; border: 1px solid #d9d5ca; border-radius: 24px; background: #fbfaf6; padding: 54px 28px 22px; }
+  .layer { border-radius: 16px; padding: 14px 18px; border: 1px solid #d5d1c5; background: #fff; position: relative; }
+  .layer h3 { margin: 0 0 4px; font-size: 17px; }
+  .layer .sub { font-size: 11px; color: #7e837b; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-size: 11px; padding: 5px 9px; background: #f0efe8; border: 1px solid #dfdcd1; border-radius: 8px; color: #4d524b; }
+  .accent { background: #eef6cf; border-color: #c9db8c; color: #45531e; }
+  .dark { background: #23281f; color: #f4f1e9; border-color: #23281f; }
+  .dark .sub { color: #aeb6a0; }
+  .dark .chip { background: #333a2d; border-color: #454e3c; color: #dce3ce; }
+  .dark .chip.accent { background: #d8f26a; border-color: #d8f26a; color: #1c2115; font-weight: 600; }
+  .arrow { height: 22px; display: flex; align-items: center; justify-content: center; color: #9aa092; font-size: 16px; }
+  .arrow span { background: #fbfaf6; padding: 0 8px; }
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; }
+  .model { margin-top: 0; }
+  .owner {
+    position: absolute; right: 20px; top: 16px;
+    background: #d8f26a; color: #1c2115; font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 16px;
+    letter-spacing: 1px;
+  }
+  .flow { margin-top: 16px; background: #f0efe7; border: 1px dashed #c9c4b6; border-radius: 12px; padding: 11px 16px; font-size: 11.5px; color: #555b52; }
+  .flow b { color: #2c3327; }
+  .side { position: absolute; right: 22px; bottom: 16px; width: 430px; font-size: 10.5px; color: #70766b; line-height: 1.6; text-align: right; }
+  .num { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: #23281f; color: #d8f26a; align-items: center; justify-content: center; font-size: 10px; margin-right: 7px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .small { font-size: 11px; color: #7a8076; }
+</style>
+</head>
+<body>
+  <div class="title">
+    <div>
+      <h1>栖光 · 系统整体架构</h1>
+      <p>《移动应用开发基础》期末大作业 · 主题三 · 个人独立完成</p>
+    </div>
+    <div class="tag">尹岩丛 · 20240313148</div>
+  </div>
+  <div class="canvas">
+    <div class="owner">本人负责：全部模块</div>
+
+    <div class="layer">
+      <h3><span class="num">1</span>ArkUI 表现层</h3>
+      <div class="sub">声明式 UI · 自定义组件 · 状态驱动 · router 页面导航</div>
+      <div class="chips">
+        <div class="chip accent">Index（5 Tab）</div>
+        <div class="chip">DashboardView</div>
+        <div class="chip">DevicesView</div>
+        <div class="chip">RulesView</div>
+        <div class="chip">LogsView</div>
+        <div class="chip">ProfileView</div>
+        <div class="chip">RuleEditor</div>
+        <div class="chip">DeviceDetail</div>
+        <div class="chip">SimulatorSheet</div>
+        <div class="chip">DeviceCard / RuleCard / SceneCard</div>
+      </div>
+    </div>
+    <div class="arrow"><span>↓　@Prop 快照 / 回调 / router.pushUrl</span></div>
+
+    <div class="layer dark">
+      <h3><span class="num">2</span>AppStore 应用服务层</h3>
+      <div class="sub">单例状态 · 业务入口 · 日志写入 · 防抖持久化 · AppStorage 版本号驱动刷新</div>
+      <div class="chips">
+        <div class="chip accent">state: AppState</div>
+        <div class="chip">init / commit / saveNow</div>
+        <div class="chip">toggleDevice</div>
+        <div class="chip">executeScene</div>
+        <div class="chip">executeAutomation</div>
+        <div class="chip">applySensors</div>
+        <div class="chip">saveRule / deleteRule</div>
+        <div class="chip">resetData / exportJson</div>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top: 12px;">
+      <div class="layer">
+        <h3><span class="num">3</span>RuleEngine 领域层</h3>
+        <div class="sub">不依赖 ArkUI 与 HarmonyOS，可被 Node 直接测试</div>
+        <div class="chips">
+          <div class="chip">条件求值</div>
+          <div class="chip">ALL / ANY</div>
+          <div class="chip">冷却期</div>
+          <div class="chip">优先级排序</div>
+          <div class="chip">冲突让行</div>
+          <div class="chip">离线跳过</div>
+          <div class="chip">动作边界 clamp</div>
+          <div class="chip">场景批处理</div>
+          <div class="chip">舒适度 / 功率</div>
+        </div>
+        <div class="flow" style="margin-top:10px;">
+          <b>输入</b> AppState + now　→　<b>输出</b> RuleEvaluation / AutomationResult / SceneResult
+        </div>
+      </div>
+
+      <div class="layer">
+        <h3><span class="num">4</span>Preferences 持久化层</h3>
+        <div class="sub">@kit.ArkData · 本地 JSON 文档</div>
+        <div class="chips">
+          <div class="chip accent">qiguang_store</div>
+          <div class="chip">state_json</div>
+          <div class="chip">JSON.stringify</div>
+          <div class="chip">put + flush</div>
+          <div class="chip">250 ms 防抖</div>
+          <div class="chip">schemaVersion = 1</div>
+          <div class="chip">损坏回退默认数据</div>
+        </div>
+        <div class="flow" style="margin-top:10px;">
+          关闭应用 → 重新打开 → <b>设备 / 规则 / 场景 / 日志 / 统计</b> 全部恢复
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"><span>↓　领域对象</span></div>
+
+    <div class="layer model">
+      <h3><span class="num">5</span>纯数据模型层（model/Types.ts）</h3>
+      <div class="sub">接口 + 枚举 + 目录元数据；可直接被 TypeScript 编译与断言测试</div>
+      <div class="chips">
+        <div class="chip">Device</div>
+        <div class="chip">SensorState</div>
+        <div class="chip">AutomationRule</div>
+        <div class="chip">Condition</div>
+        <div class="chip">RuleAction</div>
+        <div class="chip">Scene</div>
+        <div class="chip">LogEntry</div>
+        <div class="chip">AppState</div>
+        <div class="chip">RuleDraft</div>
+        <div class="chip">ValidationResult</div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <b>端到端数据流：</b>用户操作 → View 回调 → AppStore 业务方法 → RuleEngine 修改 AppState
+      → 追加 LogEntry → commit()（revision+1 + 防抖）→ Index.sync() 取新快照 → @Prop 下发 → ArkUI 重建
+      → Preferences.put/flush → 下次启动 load 恢复
+    </div>
+    <div class="side">
+      分层原则：表现层不写业务规则；领域层不依赖 UI；Store 是唯一可变状态入口；所有执行结果必须落日志。
+    </div>
+  </div>
+</body>
+</html>
